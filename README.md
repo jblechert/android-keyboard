@@ -1,4 +1,18 @@
-# FUTO Keyboard
+# SwipeDE Keyboard
+
+**Ein Fork von [FUTO Keyboard](https://github.com/futo-org/android-keyboard) mit deutlich besserem deutschem Wischen.**
+*A fork of FUTO Keyboard with much better German swipe typing.*
+
+> **Hinweis / Notice:** Dies ist eine **veränderte Version** von FUTO Keyboard. Sie ist kein Produkt von FUTO
+> und wird nicht von FUTO unterstützt. *This is a modified version of FUTO Keyboard. It is not made, endorsed or
+> supported by FUTO.* Wisch-Erkennung: **Powered by FUTO Swipe** (FUTO Model Weights License).
+
+Details zu den Änderungen, Messungen, Lizenzen und Quellen: [SWIPEDE.md](SWIPEDE.md).
+
+---
+
+# Original README of FUTO Keyboard
+
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
 

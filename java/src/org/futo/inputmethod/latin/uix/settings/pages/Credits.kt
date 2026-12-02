@@ -247,6 +247,9 @@ fun CreditsScreen(navController: NavHostController = rememberNavController()) {
                 style = Typography.Body.RegularMl
             )
 
+            // SwipeDE: modification notice (FUTO Source First License) and FUTO Swipe attribution
+            ParagraphText(stringResource(R.string.swipede_notice))
+
             CreditCategorySection(
                 icon = R.drawable.file_text,
                 title = stringResource(R.string.credits_menu_team_translators_title),
