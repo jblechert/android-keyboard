@@ -52,24 +52,26 @@ public final class LastComposedWord {
     public String mSeparatorString;
     public final NgramContext mNgramContext;
     public final int mCapitalizedMode;
+    public final boolean mIsBatchMode;
     public final InputPointers mInputPointers =
             new InputPointers(DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH);
 
     private boolean mActive;
 
     public static final LastComposedWord NOT_A_COMPOSED_WORD =
-            new LastComposedWord(new ArrayList<Event>(), null, "", "",
+            new LastComposedWord(new ArrayList<Event>(), null, false, "", "",
             NOT_A_SEPARATOR, null, WordComposer.CAPS_MODE_OFF);
 
     // Warning: this is using the passed objects as is and fully expects them to be
     // immutable. Do not fiddle with their contents after you passed them to this constructor.
     public LastComposedWord(final ArrayList<Event> events,
-            final InputPointers inputPointers, final String typedWord,
+            final InputPointers inputPointers, final boolean isBatchMode, final String typedWord,
             final CharSequence committedWord, final String separatorString,
             final NgramContext ngramContext, final int capitalizedMode) {
         if (inputPointers != null) {
             mInputPointers.copy(inputPointers);
         }
+        mIsBatchMode = isBatchMode;
         mTypedWord = typedWord;
         mEvents = new ArrayList<>(events);
         mCommittedWord = committedWord;
@@ -84,7 +86,7 @@ public final class LastComposedWord {
     }
 
     public boolean canRevertCommit() {
-        return mActive && !TextUtils.isEmpty(mCommittedWord) && !didCommitTypedWord();
+        return mActive && !TextUtils.isEmpty(mCommittedWord) && (mIsBatchMode || !didCommitTypedWord());
     }
 
     private boolean didCommitTypedWord() {

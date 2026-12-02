@@ -492,8 +492,8 @@ public final class WordComposer {
         // or a DECIDED_WORD we may cancel the commit later; otherwise, we should deactivate
         // the last composed word to ensure this does not happen.
         final LastComposedWord lastComposedWord = new LastComposedWord(mEvents,
-                mInputPointers, mTypedWordCache.toString(), committedWord, separatorString,
-                ngramContext, mCapitalizedMode);
+                mInputPointers, mIsBatchMode, mTypedWordCache.toString(), committedWord,
+                separatorString, ngramContext, mCapitalizedMode);
         mInputPointers.reset();
         if (type != LastComposedWord.COMMIT_TYPE_DECIDED_WORD
                 && type != LastComposedWord.COMMIT_TYPE_MANUAL_PICK) {
@@ -517,8 +517,9 @@ public final class WordComposer {
 
     public void resumeSuggestionOnLastComposedWord(final LastComposedWord lastComposedWord) {
         mEvents.clear();
-        Collections.copy(mEvents, lastComposedWord.mEvents);
+        mEvents.addAll(lastComposedWord.mEvents);
         mInputPointers.set(lastComposedWord.mInputPointers);
+        mIsBatchMode = lastComposedWord.mIsBatchMode;
         mCombinerChain.reset();
         refreshTypedWordCache();
         mCapitalizedMode = lastComposedWord.mCapitalizedMode;

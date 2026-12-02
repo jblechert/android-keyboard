@@ -456,6 +456,9 @@ public class LanguageModelFacilitator(
         if(inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH
             || inputStyle == SuggestedWords.INPUT_STYLE_UPDATE_BATCH) return null
 
+        // After swipe revert (batch mode word back in composing), skip LM like a normal swipe
+        if(inputLogic.mWordComposer.isBatchMode) return null
+
         val settingsValues = settings.current
         if (!settingsValues.needsToLookupSuggestions()) {
             return null
