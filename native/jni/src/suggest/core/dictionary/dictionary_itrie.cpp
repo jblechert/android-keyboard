@@ -17,6 +17,18 @@ int get_letter_index(int code, DicITrieWrapper *wrapper) {
             }
         }
 
+        // If this is -1, try lowercase before the base letter, so capital Ä/Ö/Ü
+        // reach the ä/ö/ü keys of a layout that has them instead of a/o/u
+        if(idx == -1){
+            int lowerCode = CharUtils::toLowerCase(code);
+            for (int i = 0; i < wrapper->lettersAsCodePoints.size(); i++) {
+                if (lowerCode == wrapper->lettersAsCodePoints[i]) {
+                    idx = i;
+                    break;
+                }
+            }
+        }
+
         // If this is -1, try base letter
         if(idx == -1){
             int baseCode = CharUtils::toBaseLowerCase(code);
