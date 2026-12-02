@@ -480,7 +480,8 @@ public class LanguageModelFacilitator(
             ) {
                 // Check we are on a supported layout
                 if(prevAcceptedLayout != keyboardSwitcher.keyboard) {
-                    if(keyboardSwitcher.keyboard?.mId?.mKeyboardLayoutSetName == "qwerty") {
+                    val layoutName = keyboardSwitcher.keyboard?.mId?.mKeyboardLayoutSetName ?: ""
+                    if(layoutName == "qwerty" || layoutName == "qwertz" || layoutName == "azerty") {
                         prevAcceptedLayoutResult = true
                     } else {
                         val letters = keyboardSwitcher.keyboard?.sortedKeys?.filter {
@@ -489,7 +490,9 @@ public class LanguageModelFacilitator(
                             it.x + 10000 * it.y
                         }?.joinToString(separator = "") { it.label.lowercase() } ?: ""
 
-                        prevAcceptedLayoutResult = letters == "qwertyuiopasdfghjklzxcvbnm"
+                        // Normalize y↔z swap to also accept QWERTZ and similar variants
+                        val normalized = letters.replace('z', 'y').replace('Z', 'Y')
+                        prevAcceptedLayoutResult = normalized == "qwertyuiopasdfghjklzxcvbnm"
                     }
                 }
 
