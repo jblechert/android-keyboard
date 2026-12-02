@@ -28,7 +28,11 @@ private const val ENCODER_ASSET = "futo-swipe/honorable_sturgeon/model_fp32.pte"
 private const val ENGLISH_LM_ASSET = "futo-swipe/chosen_planarian/context_lm.pte"
 private const val ENGLISH_LM_VOCAB_ASSET = "futo-swipe/chosen_planarian/vocab.txt"
 private const val ENGLISH_DECODER_ASSET = "futo-swipe/magic_macaw/model_fp32.pte"
-private const val SCORING_ASSET = "futo-swipe/scoring.json"
+// SwipeDE: scoring.json of futo-swipe plus the entry for the German LM
+private const val SCORING_ASSET = "swipede/scoring.json"
+
+private const val GERMAN_LM_ASSET = "swipede/german_context_lm_v4/context_lm.pte"
+private const val GERMAN_LM_VOCAB_ASSET = "swipede/german_context_lm_v4/vocab.txt"
 
 @Serializable
 data class Input(
@@ -123,7 +127,14 @@ private class SpecialContextLM private constructor(
 ) {
     companion object {
         private val contextLMs = listOf(
-            SpecialContextLM("en", ENGLISH_LM_ASSET)
+            SpecialContextLM("en", ENGLISH_LM_ASSET),
+            // v4 (like v3) lowers to embedding/sum/lt/where/native_layer_norm/unsqueeze_copy/
+            // full_like only — a subset of what libswipe_jni.so's selective operator registry
+            // provides. Keep it that way: a single unregistered operator makes
+            // setMode() fail, which aborts the whole mode switch including layout
+            // and tries (that is what happened with v1's aten::mean); the retry
+            // without LM in applyPendingLayoutInfo() then silently drops the LM.
+            SpecialContextLM("de", GERMAN_LM_ASSET),
         )
 
         fun match(settingsValues: SettingsValues): String {
@@ -164,7 +175,8 @@ private class SpecialDecoder private constructor(
                 xScale = 0.8999999999999999f,
                 yOffset = 0.1667f,
                 yScale = 0.6666000000000001f,
-            )
+            ),
+            // No "de" entry: on real swipes the generic path (true key centres incl. ä/ö/ü, encoder-only) beat magic_macaw_de_v1.
         )
 
         internal fun matchLayout(keyboard: Keyboard, settingsValues: SettingsValues): LayoutInfoForModel? {
@@ -248,6 +260,19 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
 
         var debugLogUntil: Long = 0L
 
+        // Look-back correction reported by the swipe engine with the final decode of a swipe:
+        // the previous swiped word (`old`, as it stands in the text) reads better as `new` now
+        // that the following word is known. InputLogic applies it when it commits the swipe.
+        data class LookBackFix(val old: String, val new: String)
+        private const val LOOKBACK_MARKER = '\u0001'
+        @Volatile private var pendingLookBack: LookBackFix? = null
+        @JvmStatic
+        fun takeLookBackFix(): LookBackFix? {
+            val fix = pendingLookBack
+            pendingLookBack = null
+            return fix
+        }
+
         private var prevKeyboard: Keyboard? = null
         var appliedLayoutInfo: LayoutInfoForModel = LayoutInfoForModel.DEFAULT
             private set
@@ -295,6 +320,17 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
             if(assetName.endsWith(".pte")) {
                 // Ensure metadata is also present
                 getFilePath(context, metadataFor(assetName))
+
+                // An LM exported with int8 tables keeps its embedding tables in tables.bin
+                // beside the .pte; the native loader uses that file whenever it exists, so a
+                // stale copy from an older model must not stay behind.
+                val dir = assetName.substringBeforeLast('/', "")
+                val tablesAsset = if(dir.isEmpty()) "tables.bin" else "$dir/tables.bin"
+                if(assets.list(dir)?.contains("tables.bin") == true) {
+                    getFilePath(context, tablesAsset)
+                } else {
+                    File(tmpDir, tablesAsset).delete()
+                }
             }
 
             return modelFile.absolutePath
@@ -354,7 +390,7 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
         if(true) return null
 
         val decoder = getOrInitDecoder()
-        val wordsContext = ngramContext?.fullContext?.split(' ')?.takeLast(10) ?: emptyList()
+        val wordsContext = ngramContext?.fullContext?.split(' ')?.takeLast(16) ?: emptyList()
         decoder.setContext(wordsContext)
 
         val results = decoder.predictNext()
@@ -385,6 +421,9 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
     }
 
     val whitespaceRegex = Regex("[^\\w']+")
+    // The German v4 context LM tokenises the text itself: punctuation marks sentence starts and
+    // clause breaks, and case is kept. It gets the words as typed, split on whitespace only.
+    val rawContextRegex = Regex("\\s+")
     fun getSuggestions(
         composedData: ComposedData,
         ngramContext: NgramContext?,
@@ -441,10 +480,10 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
         val wordsContext = ngramContext?.fullContext
             ?.lineSequence()
             ?.lastOrNull()
-            ?.splitToSequence(whitespaceRegex)
+            ?.splitToSequence(if(appliedLayoutInfo.lm == GERMAN_LM_ASSET) rawContextRegex else whitespaceRegex)
             ?.filter { it.isNotEmpty() }
             ?.toList()
-            ?.takeLast(10)
+            ?.takeLast(16)
             ?: emptyList()
 
         val decoder = getOrInitDecoder()
@@ -460,7 +499,7 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
 
         val topK = if(useHighBeam) 4 else 1
 
-        val results = synchronized(BinaryDictionary.sTrieUsageLock) {
+        val allResults = synchronized(BinaryDictionary.sTrieUsageLock) {
             if(appliedTries?.isEmpty() != false) {
                 Log.e("SwipeDecoderDictionary", "Applied tries are blank! $appliedTries")
                 return null
@@ -471,6 +510,16 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
                  beamWidth = beamWidth,
                  trieWeights = trieWeights
             )
+        }
+
+        // The engine may append one entry that is not a suggestion (see LookBackFix).
+        val results = allResults.filter { !it.word.startsWith(LOOKBACK_MARKER) }
+        if(useHighBeam) {
+            val fix = allResults.firstOrNull { it.word.startsWith(LOOKBACK_MARKER) }
+            pendingLookBack = if(fix != null && wordsContext.isNotEmpty() && fix.word.length > 1)
+                LookBackFix(wordsContext.last(), fix.word.substring(1)) else null
+            // typed words: log only where the other swipe logs are allowed (debug builds)
+            if(fix != null && (BuildConfig.DEBUG || System.currentTimeMillis() < debugLogUntil)) Log.d("SwipeDecoderDictionary", "look-back: '${wordsContext.lastOrNull()}' -> '${fix.word.substring(1)}' (lead ${fix.score})")
         }
 
         // basically update it at end of swiping
@@ -528,18 +577,43 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
         decoder?.let { d ->
             pendingLayoutInfo?.let { pend ->
                 //Log.d("SwipeDecoderDictionary", "Applying layout info: $pend")
-                d.setMode(
+                val decoderPath = getFilePath(context, pend.layout.decoder)
+                // The context LM can be hundreds of MB; if copying it out of the APK fails
+                // (e.g. storage full), continue without it rather than crash
+                val (lmModelPath, lmVocabPath) = runCatching {
+                    getFilePath(context, pend.layout.lm) to getFilePath(context, vocabFor(pend.layout.lm))
+                }.getOrElse {
+                    Log.e("SwipeDecoderDictionary", "Could not extract context LM '${pend.layout.lm}'", it)
+                    "" to ""
+                }
+                val setMode = { lm: String, vocab: String -> d.setMode(
                     letters=pend.layout.letters,
                     cx=pend.layout.xs.toFloatArray(),
                     cy=pend.layout.ys.toFloatArray(),
                     tries=pend.tries.toLongArray(),
-                    decoderPath=getFilePath(context, pend.layout.decoder),
-                    lmModelPath=getFilePath(context, pend.layout.lm),
-                    lmVocabPath=getFilePath(context, vocabFor(pend.layout.lm))
-                )
+                    decoderPath=decoderPath,
+                    lmModelPath=lm,
+                    lmVocabPath=vocab
+                ) }
+                var layout = if(lmModelPath.isEmpty()) pend.layout.copy(lm = "") else pend.layout
+                var ok = setMode(lmModelPath, lmVocabPath)
+                // On failure the native side keeps its previous mode (layout, tries, decoder, LM).
+                // A large context LM can fail to load on low-memory devices, so retry without it.
+                if(!ok) Log.e("SwipeDecoderDictionary", "setMode failed: letters=${pend.layout.letters} decoder='$decoderPath' lm='$lmModelPath' vocab='$lmVocabPath'")
+                if(!ok && lmModelPath.isNotEmpty()) {
+                    ok = setMode("", "")
+                    if(ok) layout = layout.copy(lm = "")
+                    else Log.e("SwipeDecoderDictionary", "setMode failed without LM too")
+                }
                 appliedScoring.value = d.scoring
-                appliedLayoutInfo = pend.layout
-                appliedTries = pend.tries.toLongArray()
+                if(ok) {
+                    appliedLayoutInfo = layout
+                    appliedTries = pend.tries.toLongArray()
+                } else {
+                    // The native tries may belong to dictionaries that have since been closed;
+                    // blank them so recognize() is not called until a later setMode succeeds.
+                    appliedTries = null
+                }
             }
             pendingLayoutInfo = null
         }

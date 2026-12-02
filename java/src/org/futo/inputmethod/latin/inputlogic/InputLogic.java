@@ -510,8 +510,10 @@ public final class InputLogic {
         commitChosenWord(settingsValues, suggestion, LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
                 LastComposedWord.NOT_A_SEPARATOR, suggestionInfo.isKindOf(SuggestedWordInfo.KIND_TYPED) ? 3 : 1);
         mConnection.endBatchEdit();
-        // Don't allow cancellation of manual pick
-        mLastComposedWord.deactivate();
+        // Don't allow cancellation of manual pick (swipe/batch words are exempt — need revert)
+        if (!mLastComposedWord.mIsBatchMode) {
+            mLastComposedWord.deactivate();
+        }
         // Space state must be updated before calling updateShiftState
         insertOrSetPhantomSpace(settingsValues);
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
@@ -703,7 +705,8 @@ public final class InputLogic {
             mWordBeingCorrectedByCursor = getWordAtCursor(
                    settingsValues, currentKeyboardScriptId);
         }
-        if (!inputTransaction.didAutoCorrect() && processedEvent.mKeyCode != Constants.CODE_SHIFT
+        if (!inputTransaction.didAutoCorrect() && !mLastComposedWord.mIsBatchMode
+                && processedEvent.mKeyCode != Constants.CODE_SHIFT
                 && processedEvent.mKeyCode != Constants.CODE_CAPSLOCK
                 && processedEvent.mKeyCode != Constants.CODE_SWITCH_ALPHA_SYMBOL)
             mLastComposedWord.deactivate();
@@ -1487,7 +1490,11 @@ public final class InputLogic {
                 //
                 // Note: restartSuggestionsOnWordTouchedByCursor is already called for normal
                 // (non-revert) backspace handling.
-                if (inputTransaction.mSettingsValues.isSuggestionsEnabledPerUserSettings()
+                // For batch-mode (swipe) reverts, skip restartSuggestionsOnWordTouchedByCursor:
+                // it would call resetComposingWord() which wipes the restored InputPointers and
+                // mIsBatchMode. revertCommit() already called setRequiresUpdateSuggestions().
+                if (!mWordComposer.isBatchMode()
+                        && inputTransaction.mSettingsValues.isSuggestionsEnabledPerUserSettings()
                         && inputTransaction.mSettingsValues.mSpacingAndPunctuations
                                 .currentLanguageHasSpaces
                         && !mConnection.isCursorFollowedByWordCharacter(
@@ -2276,7 +2283,10 @@ public final class InputLogic {
         }
 
         if (inputTransaction.mSettingsValues.mSpacingAndPunctuations.currentLanguageHasSpaces) {
-            mConnection.commitText(textToCommit, 1);
+            // Restore the word as composing with the original swipe/gesture data, so that
+            // suggestion re-scoring uses the geometric input rather than text-only matching.
+            mWordComposer.resumeSuggestionOnLastComposedWord(mLastComposedWord);
+            setComposingTextInternal(getTextWithUnderline(originallyTypedWordString), 1);
             if (usePhantomSpace) {
                 if(settingsValues.mAltSpacesMode != Settings.SPACES_MODE_NONE) mSpaceState = SpaceState.PHANTOM;
             }
@@ -2637,6 +2647,32 @@ public final class InputLogic {
      * @param suggestedWords suggestedWords to use.
      * @param distinct Whether this is a distinct word, or should update the last word
      */
+    /**
+     * The swipe engine found that the previously swiped word reads better as another of its
+     * candidates now that the word after it is known ("an besten" -> "am besten"). Replace it,
+     * but only if the text directly before the cursor still is exactly that word.
+     * Must be called inside a batch edit, before the new word is inserted.
+     */
+    private void applySwipeLookBackFix() {
+        final org.futo.inputmethod.latin.SwipeDecoderDictionary.Companion.LookBackFix fix =
+                org.futo.inputmethod.latin.SwipeDecoderDictionary.takeLookBackFix();
+        if (fix == null || mConnection.hasSelection() || mWordComposer.isComposingWord()) return;
+        final String oldWord = fix.getOld();
+        final String newWord = fix.getNew();
+        if (oldWord.isEmpty() || newWord.isEmpty() || oldWord.equals(newWord)) return;
+        final CharSequence before = mConnection.getTextBeforeCursor(oldWord.length() + 2, 0);
+        if (before == null) return;
+        final String text = before.toString();
+        final boolean trailingSpace = text.endsWith(" ");
+        final String body = trailingSpace ? text.substring(0, text.length() - 1) : text;
+        if (!body.endsWith(oldWord)) return;
+        // the word must start there: no letter directly in front of it
+        final int at = body.length() - oldWord.length();
+        if (at > 0 && Character.isLetterOrDigit(body.codePointBefore(at))) return;
+        mConnection.deleteTextBeforeCursor(oldWord.length() + (trailingSpace ? 1 : 0));
+        mConnection.commitText(trailingSpace ? newWord + " " : newWord, 1);
+    }
+
     public void onUpdateTailBatchInputCompleted(final SettingsValues settingsValues,
             final SuggestedWords suggestedWords, final KeyboardSwitcher keyboardSwitcher,
             final boolean distinct) {
@@ -2649,6 +2685,7 @@ public final class InputLogic {
 
         mConnection.beginBatchEdit();
         if(distinct) mConnection.finishComposingText();
+        applySwipeLookBackFix();
         if (SpaceState.PHANTOM == mSpaceState) {
             if(!mConnection.spacePrecedesComposingText())
                 insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
