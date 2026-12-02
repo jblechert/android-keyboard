@@ -1,6 +1,6 @@
 # futo-swipe-release.aar (SwipeDE)
 
-Built from the `swipede` branch of swipe-library (commit 921fab1), which is FUTO's
+Built from the `swipede` branch of swipe-library (commit d159c73), which is FUTO's
 swipe-library plus the German changes: https://github.com/jblechert/swipe-library/tree/swipede
 
 It replaces `libs/futo-swipe-release.aar` from the libs submodule (see build.gradle).
