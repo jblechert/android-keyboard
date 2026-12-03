@@ -1,0 +1,30 @@
+{
+  "kind": "contextlm",
+  "codename": "german_context_lm_v4",
+  "language": "de",
+  "vocab_format": "v4",
+  "vocab_size": 65536,
+  "num_buckets": 32768,
+  "num_hashes": 2,
+  "embed_dim": 256,
+  "model_config": {
+    "num_exact": 65536,
+    "num_buckets": 32768,
+    "num_hashes": 2,
+    "embed_dim": 256,
+    "context": 12,
+    "mix_layers": 3,
+    "mix_hidden": 512,
+    "read_layers": 4,
+    "read_hidden": 2048
+  },
+  "unknown_score": -10.0,
+  "unknown_follows_level": true,
+  "int8_tables": true,
+  "exact_fp16": true,
+  "checkpoint_step": 250000,
+  "export_timestamp": "2026-12-03T07:16:53+00:00",
+  "parameter_counts": {
+    "total": 30267904
+  }
+}

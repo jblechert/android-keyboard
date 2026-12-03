@@ -1,0 +1,14 @@
+German context language model for SwipeDE Keyboard (context_lm.pte, tables.bin, vocab.txt, metadata.json)
+
+Copyright 2026 Janis Blechert. Licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Trained with the scripts at https://github.com/jblechert/swipede-lm on:
+- Tatoeba sentences (https://tatoeba.org), CC BY 2.0 FR
+- Leipzig Corpora Collection, German sentence corpora news 2023, web 2021 and Wikipedia 2021
+  (https://wortschatz.uni-leipzig.de); D. Goldhahn, T. Eckart, U. Quasthoff: Building Large
+  Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages, LREC 2012
+- C4 (allenai/c4), ODC-BY
+- FineWeb-2 (HuggingFaceFW/fineweb-2), ODC-BY
+The tail table holds words and frequency classes from Helium314/aosp-dictionaries main_de
+(https://codeberg.org/Helium314/aosp-dictionaries), CC BY 4.0.

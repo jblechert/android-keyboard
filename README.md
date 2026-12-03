@@ -9,6 +9,10 @@
 
 Details zu den Änderungen, Messungen, Lizenzen und Quellen: [SWIPEDE.md](SWIPEDE.md).
 
+**Installation:** APK unter [Releases](https://github.com/jblechert/android-keyboard/releases) herunterladen
+und installieren (Android 7 oder neuer). Danach das große deutsche Wörterbuch importieren, siehe SWIPEDE.md.
+Fehler bitte [hier melden](https://github.com/jblechert/android-keyboard/issues), nicht bei FUTO.
+
 ---
 
 # Original README of FUTO Keyboard
