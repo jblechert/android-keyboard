@@ -5,4 +5,5 @@
     <string name="swipede_help_issues_subtitle">Fehler oder Funktionswunsch? Hier melden</string>
     <string name="swipede_setup_welcome">Willkommen bei SwipeDE Keyboard, einer veränderten Version von FUTO Keyboard mit verbessertem deutschem Wischen.</string>
     <string name="swipede_setup_active_input_method">Bitte wählen Sie SwipeDE Keyboard als aktive Eingabemethode aus.</string>
+    <string name="swipede_support_futo">SwipeDE ist zum allergrößten Teil die Arbeit von FUTO: Tastatur, Wisch-Erkennung und Wischmodell stammen von FUTO, SwipeDE ergänzt nur ein deutsches Sprachmodell. Wenn dir SwipeDE gefällt, bezahl bitte FUTO unter „Zahlung“ (FUTO Pay). Das Geld geht vollständig an FUTO; SwipeDE nimmt kein Geld.</string>
 </resources>

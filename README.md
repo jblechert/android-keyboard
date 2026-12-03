@@ -16,6 +16,19 @@ und installieren (Android 7 oder neuer). Danach das große deutsche Wörterbuch 
 **Fehler und Fragen** bitte [hier melden](https://github.com/jblechert/android-keyboard/issues), **nicht bei FUTO**.
 *Please report problems here, not to FUTO.*
 
+## FUTO unterstützen / Support FUTO
+
+SwipeDE ist zum allergrößten Teil die Arbeit von FUTO: Tastatur, Wisch-Erkennung und Wischmodell stammen
+von FUTO, SwipeDE ergänzt nur das deutsche Sprachmodell. FUTO Keyboard ist kostenpflichtige Software, die man
+auch unbezahlt nutzen darf; FUTO finanziert mit den Zahlungen nach eigener Aussage die weitere Entwicklung von
+FUTO Keyboard und anderen FUTO-Projekten.
+
+**Wenn dir SwipeDE gefällt, bezahl bitte FUTO:** in der App unter „Zahlung“ (FUTO Pay). Das Geld geht
+vollständig an FUTO. SwipeDE selbst nimmt kein Geld und hat keine Verbindung zu FUTO.
+
+*SwipeDE is almost entirely FUTO's work. If you like it, please pay FUTO via "Payment" in the app (FUTO Pay).
+The money goes to FUTO; SwipeDE takes no money and is not affiliated with FUTO.*
+
 ## APK-Signatur / APK signing
 
 Die APKs unter Releases sind mit einem eigenen SwipeDE-Schlüssel signiert, **nicht** mit FUTOs Schlüssel.

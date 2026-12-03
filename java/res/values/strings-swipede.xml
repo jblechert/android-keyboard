@@ -8,4 +8,5 @@
     <string name="swipede_help_issues_subtitle">Bug or feature request? Post here</string>
     <string name="swipede_setup_welcome">Welcome to SwipeDE Keyboard, a modified version of FUTO Keyboard with improved German swipe typing.</string>
     <string name="swipede_setup_active_input_method">Please select SwipeDE Keyboard as your active input method.</string>
+    <string name="swipede_support_futo">SwipeDE is almost entirely the work of FUTO: the keyboard, the swipe recognition and the swipe model come from FUTO, SwipeDE only adds a German language model. If you like SwipeDE, please pay FUTO under \"Payment\" (FUTO Pay). The money goes entirely to FUTO; SwipeDE takes no money.</string>
 </resources>

@@ -38,11 +38,14 @@ wirkt erst, wenn jemand das Wörterbuch aus dieser Quelle neu erzeugt.
 Andere Sprachen und Funktionen (Tippen, Spracheingabe, Themes, Wörterbücher) sind FUTO Keyboard. Die
 Änderungen an der Wisch-Engine gelten für alle Sprachen, gemessen habe ich nur Deutsch.
 
-### Bezahlen
+### Bezahlen: bitte FUTO unterstützen
 
-FUTO Keyboard ist kostenpflichtige Software, die man auch unbezahlt nutzen kann; in der App bittet FUTO
-ums Bezahlen. Die Lizenz verlangt, dass diese Bezahlfunktion erhalten bleibt. Wer in SwipeDE bezahlt, bezahlt **FUTO** für FUTO Keyboard. Das Geld geht
-an FUTO, SwipeDE bekommt nichts und verlangt nichts.
+FUTO Keyboard ist kostenpflichtige Software, die man auch unbezahlt nutzen darf; FUTO finanziert mit den
+Zahlungen nach eigener Aussage die weitere Entwicklung von FUTO Keyboard und anderen FUTO-Projekten. Die
+Bezahlfunktion ist in SwipeDE unverändert (das verlangt auch die Lizenz).
+
+SwipeDE ist zum allergrößten Teil FUTOs Arbeit. **Wenn dir SwipeDE gefällt, bezahl bitte FUTO**, in der App
+unter „Zahlung“ (FUTO Pay). Das Geld geht vollständig an FUTO; SwipeDE nimmt kein Geld.
 
 ## Empfohlenes Wörterbuch
 

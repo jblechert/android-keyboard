@@ -91,6 +91,9 @@ val HelpMenu = UserSettingsMenu(
         userSettingDecorationOnly {
             Tip(stringResource(R.string.swipede_help_notice))
         },
+        userSettingDecorationOnly {
+            Tip(stringResource(R.string.swipede_support_futo))
+        },
         userSettingNavigationItem(
             title = R.string.swipede_help_issues,
             subtitle = R.string.swipede_help_issues_subtitle,
