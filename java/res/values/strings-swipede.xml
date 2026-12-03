@@ -2,4 +2,10 @@
 <resources>
     <!-- SwipeDE fork notice, shown in Credits. Not translated. -->
     <string name="swipede_notice" translatable="false">SwipeDE Keyboard is a modified version of FUTO Keyboard (github.com/jblechert/android-keyboard). It is not made, endorsed or supported by FUTO.\n\nSwipe recognition powered by FUTO Swipe. German language model trained on Tatoeba (CC BY 2.0 FR), the Leipzig Corpora Collection, C4 and FineWeb-2 (ODC-BY); German word list from Helium314/aosp-dictionaries (CC BY 4.0). Details: SWIPEDE.md in the repository.</string>
+    <!-- SwipeDE: help and setup texts that would otherwise send users to FUTO -->
+    <string name="swipede_help_notice">SwipeDE Keyboard is a modified version of FUTO Keyboard and is not supported by FUTO. Please report problems to SwipeDE, not to FUTO.</string>
+    <string name="swipede_help_issues">SwipeDE issue tracker (GitHub)</string>
+    <string name="swipede_help_issues_subtitle">Bug or feature request? Post here</string>
+    <string name="swipede_setup_welcome">Welcome to SwipeDE Keyboard, a modified version of FUTO Keyboard with improved German swipe typing.</string>
+    <string name="swipede_setup_active_input_method">Please select SwipeDE Keyboard as your active input method.</string>
 </resources>

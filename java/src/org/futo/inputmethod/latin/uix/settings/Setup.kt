@@ -112,7 +112,7 @@ fun SetupEnableIME() {
             Step(fraction = 1.0f/3.0f, text = stringResource(R.string.setup_step_1))
 
             Text(
-                stringResource(R.string.setup_welcome_text),
+                stringResource(R.string.swipede_setup_welcome),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -152,7 +152,7 @@ fun SetupChangeDefaultIME(doublePackage: Boolean = true) {
             Step(fraction = 2.0f/3.0f, text = stringResource(R.string.setup_step_2))
 
             Text(
-                stringResource(R.string.setup_active_input_method),
+                stringResource(R.string.swipede_setup_active_input_method),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )

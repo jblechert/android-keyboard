@@ -1,17 +1,20 @@
 # SwipeDE Keyboard
 
-**Ein Fork von [FUTO Keyboard](https://github.com/futo-org/android-keyboard) mit deutlich besserem deutschem Wischen.**
-*A fork of FUTO Keyboard with much better German swipe typing.*
+**Inoffizieller Fork von [FUTO Keyboard](https://github.com/futo-org/android-keyboard) mit einem deutschen
+Sprachmodell fürs Wischen.**
+*Unofficial fork of FUTO Keyboard that adds a German language model to swipe typing.*
 
 > **Hinweis / Notice:** Dies ist eine **veränderte Version** von FUTO Keyboard. Sie ist kein Produkt von FUTO
 > und wird nicht von FUTO unterstützt. *This is a modified version of FUTO Keyboard. It is not made, endorsed or
 > supported by FUTO.* Wisch-Erkennung: **Powered by FUTO Swipe** (FUTO Model Weights License).
 
-Details zu den Änderungen, Messungen, Lizenzen und Quellen: [SWIPEDE.md](SWIPEDE.md).
+Was anders ist als bei FUTO Keyboard, Messungen, Lizenzen und Quellen: **[SWIPEDE.md](SWIPEDE.md)**.
 
 **Installation:** APK unter [Releases](https://github.com/jblechert/android-keyboard/releases) herunterladen
 und installieren (Android 7 oder neuer). Danach das große deutsche Wörterbuch importieren, siehe SWIPEDE.md.
-Fehler bitte [hier melden](https://github.com/jblechert/android-keyboard/issues), nicht bei FUTO.
+
+**Fehler und Fragen** bitte [hier melden](https://github.com/jblechert/android-keyboard/issues), **nicht bei FUTO**.
+*Please report problems here, not to FUTO.*
 
 ## APK-Signatur / APK signing
 

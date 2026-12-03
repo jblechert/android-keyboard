@@ -87,6 +87,18 @@ val HelpMenu = UserSettingsMenu(
                     BuildConfig.VERSION_NAME
                 ))
         },
+        // SwipeDE: this is not FUTO's build; send people to the fork's tracker, not to FUTO's support
+        userSettingDecorationOnly {
+            Tip(stringResource(R.string.swipede_help_notice))
+        },
+        userSettingNavigationItem(
+            title = R.string.swipede_help_issues,
+            subtitle = R.string.swipede_help_issues_subtitle,
+            style = NavigationItemStyle.Misc,
+            navigate = { nav ->
+                nav.context.openURI("https://github.com/jblechert/android-keyboard/issues")
+            }
+        ),
 
         userSettingNavigationItem(
             title = R.string.help_menu_website,
@@ -105,37 +117,5 @@ val HelpMenu = UserSettingsMenu(
                 nav.context.openURI("https://docs.keyboard.futo.tech/")
             }
         ),
-        userSettingNavigationItem(
-            title = R.string.help_menu_discord,
-            subtitle = R.string.help_menu_discord_subtitle,
-            style = NavigationItemStyle.Misc,
-            navigate = { nav ->
-                nav.context.openURI("https://keyboard.futo.tech/discord")
-            }
-        ),
-        userSettingNavigationItem(
-            title = R.string.help_menu_futo_chat,
-            subtitle = R.string.help_menu_futo_chat_subtitle,
-            style = NavigationItemStyle.Misc,
-            navigate = { nav ->
-                nav.context.openURI("https://chat.futo.org/")
-            }
-        ),
-        userSettingNavigationItem(
-            title = R.string.help_menu_github,
-            subtitle = R.string.help_menu_github_subtitle,
-            style = NavigationItemStyle.Misc,
-            navigate = { nav ->
-                nav.context.openURI("https://github.com/futo-org/android-keyboard/issues")
-            }
-        ),
-        userSettingNavigationItem(
-            title = R.string.help_menu_email,
-            subtitle = R.string.help_menu_email_subtitle,
-            style = NavigationItemStyle.Mail,
-            navigate = { nav ->
-                nav.context.openURI("mailto:keyboard@futo.org")
-            }
-        ).copy(searchTags = R.string.help_menu_email_tags),
     )
 )
